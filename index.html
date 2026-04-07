@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Integration Next Steps</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #f4f2ee;
+  --surface: #ffffff;
+  --border: #e6e2db;
+  --text-primary: #1a1917;
+  --text-secondary: #64605a;
+  --text-tertiary: #9e9a93;
+  --blue: #2563eb;
+  --font: 'DM Sans', sans-serif;
+  --mono: 'DM Mono', monospace;
+}
+body { font-family: var(--font); background: var(--bg); color: var(--text-primary); line-height: 1.5; }
+
+.page { max-width: 780px; margin: 0 auto; padding: 32px 24px 60px; }
+
+/* ── BARS CARD ── */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px 24px; margin-bottom: 16px; }
+.card-title { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+.card-note  { font-size: 11px; color: var(--text-tertiary); font-style: italic; margin-bottom: 18px; }
+
+.bvsa-group { margin-bottom: 14px; }
+.bvsa-group:last-child { margin-bottom: 0; }
+.bvsa-group-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 5px; }
+.bvsa-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.bvsa-lbl { width: 40px; text-align: right; font-size: 10px; color: var(--text-tertiary); font-family: var(--mono); flex-shrink: 0; }
+.bvsa-track { flex: 1; background: var(--bg); border-radius: 4px; height: 22px; overflow: hidden; border: 1px solid var(--border); }
+.bvsa-fill { height: 100%; border-radius: 3px; display: flex; align-items: center; padding-left: 8px; font-size: 11px; font-weight: 500; color: #fff; font-family: var(--mono); transition: width 0.4s cubic-bezier(.4,0,.2,1); white-space: nowrap; }
+.fill-before { background: #94a3b8; }
+.fill-after  { background: var(--blue); }
+
+/* ── TOGGLE CARD ── */
+.toggle-card-title { font-size: 15px; font-weight: 600; margin-bottom: 14px; }
+
+.step-row { display: flex; align-items: center; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--border); }
+.step-row:last-child { border-bottom: none; padding-bottom: 0; }
+.step-row:first-child { padding-top: 0; }
+
+.step-name    { font-size: 14px; font-weight: 600; }
+.step-tagline { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
+
+.step-badge { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 20px; flex-shrink: 0; white-space: nowrap; background: #eff6ff; color: #1d4ed8; }
+
+/* iOS toggle */
+.ios-tog { position: relative; width: 44px; height: 26px; flex-shrink: 0; cursor: pointer; }
+.ios-tog input { opacity: 0; width: 0; height: 0; position: absolute; }
+.ios-slider { position: absolute; inset: 0; border-radius: 13px; background: #d1d5db; transition: background 0.2s; }
+.ios-slider::before { content:''; position:absolute; width:22px; height:22px; left:2px; top:2px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform 0.2s; }
+.ios-tog input:checked + .ios-slider { background: #2563eb; }
+.ios-tog input:checked + .ios-slider::before { transform: translateX(18px); }
+
+.step-link {
+  flex: 1; min-width: 0; text-decoration: none; color: inherit;
+  cursor: pointer;
+}
+.step-link:hover .step-name { color: var(--blue); text-decoration: underline; }
+.step-link .step-name { transition: color 0.15s; }
+
+/* footnote */
+.footnote { font-size: 11px; color: var(--text-tertiary); font-style: italic; margin-top: 14px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="card">
+    <div class="card-title">Before vs. after — by integration type</div>
+    <div class="card-note">Directional estimates only. Actual savings will vary based on complexity, team bandwidth, and adoption pace.</div>
+    <div id="bvsa-bars"></div>
+  </div>
+
+  <div class="card">
+    <div class="toggle-card-title">What changes if we fix these?</div>
+    <div id="toggle-list"></div>
+    <div class="footnote">* Averages use the midpoint of each baseline range (e.g. 3–8 wks = 5.5 wks avg). Savings estimates reflect the estimated midpoint reduction if each change is implemented.</div>
+  </div>
+
+</div>
+<script>
+const MAX = 22;
+
+const ranges = [
+  { label: "Known / known", min: 3,  max: 8  },
+  { label: "Known / new",   min: 6,  max: 13 },
+  { label: "New / known",   min: 11, max: 20 },
+  { label: "New / new",     min: 12, max: 22 },
+];
+
+function mid(r) { return (r.min + r.max) / 2; }
+
+const steps = [
+  { title: "More questions to customers up front", tagline: "Capture requirements in week 1 — eliminate mid-build rework",      badge: "could save ~2 wks", savings: [1, 1.5, 2, 2], href: "https://www.notion.so/preveta/Customer-input-response-334cc2490ed5809a89a6f2dfd938e54c" },
+  { title: "Canonical data profiling queries", tagline: "Standardized first-sample analysis — stop shooting in the dark",        badge: "could save ~2 wks", savings: [0.5, 1, 2, 2], href: "https://www.notion.so/preveta/Data-Profiling-Analyzing-Validation-334cc2490ed580a09427e55b680d369e" },
+  { title: "AI-assisted data mapping",         tagline: "First-draft mapping with human review — stop repeating from scratch",   badge: "could save ~2 wks", savings: [1, 2, 2, 2],   href: "https://www.notion.so/preveta/Data-Mapping-334cc2490ed580b2a36dd7da2f14c523" },
+  { title: "Increasing internal communication",tagline: "Build ownership and reduce handoff gaps between groups",                badge: "could save ~1 wk",  savings: [0.5, 0.5, 1, 1], href: "https://www.notion.so/preveta/Clinical-Q-A-334cc2490ed58014be16c301e50eb06d" },
+];
+
+const on = [true, true, true, true];
+
+/* ── BARS ── */
+function buildBars() {
+  const el = document.getElementById('bvsa-bars');
+  el.innerHTML = '';
+  ranges.forEach((r, ri) => {
+    const before = mid(r);
+    let after = before;
+    steps.forEach((s, si) => { if (on[si]) after -= s.savings[ri]; });
+    after = Math.max(after, r.min * 0.6);
+    const pB = (before / MAX * 100).toFixed(1);
+    const pA = (after  / MAX * 100).toFixed(1);
+    el.innerHTML += `
+      <div class="bvsa-group">
+        <div class="bvsa-group-label">${r.label}</div>
+        <div class="bvsa-row">
+          <div class="bvsa-lbl">Before</div>
+          <div class="bvsa-track"><div class="bvsa-fill fill-before" style="width:${pB}%">${r.min}–${r.max} wks</div></div>
+        </div>
+        <div class="bvsa-row">
+          <div class="bvsa-lbl">After</div>
+          <div class="bvsa-track"><div class="bvsa-fill fill-after" id="ba-${ri}" style="width:${pA}%">~${Math.round(after)} wks</div></div>
+        </div>
+      </div>`;
+  });
+}
+
+function updateBars() {
+  ranges.forEach((r, ri) => {
+    let after = mid(r);
+    steps.forEach((s, si) => { if (on[si]) after -= s.savings[ri]; });
+    after = Math.max(after, r.min * 0.6);
+    const el = document.getElementById(`ba-${ri}`);
+    if (el) { el.style.width = (after / MAX * 100).toFixed(1) + '%'; el.textContent = `~${Math.round(after)} wks`; }
+  });
+}
+
+/* ── TOGGLES ── */
+function buildToggles() {
+  const el = document.getElementById('toggle-list');
+  steps.forEach((s, i) => {
+    const row = document.createElement('div');
+    row.className = 'step-row';
+    row.innerHTML = `
+      <a class="step-link" href="${s.href}" target="_blank" rel="noopener">
+        <div class="step-name">${s.title}</div>
+        <div class="step-tagline">${s.tagline}</div>
+      </a>
+      <span class="step-badge">${s.badge}</span>
+      <label class="ios-tog" onclick="event.stopPropagation()">
+        <input type="checkbox" checked onchange="toggle(${i}, this.checked)">
+        <span class="ios-slider"></span>
+      </label>`;
+    el.appendChild(row);
+  });
+}
+
+function toggle(i, checked) {
+  on[i] = checked;
+  updateBars();
+}
+
+buildBars();
+buildToggles();
+</script>
+</body>
+</html>
